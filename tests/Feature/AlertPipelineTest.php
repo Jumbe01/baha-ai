@@ -128,12 +128,36 @@ class AlertPipelineTest extends TestCase
         $this->assertEquals(2, $alert->recipients()->count());
     }
 
+    public function test_alert_email_to_reserved_demo_domain_is_logged_not_sent(): void
+    {
+        Mail::fake();
+
+        $resident = User::factory()->resident()->create([
+            'barangay' => 'Tayud',
+            'email' => 'demo.resident@example.org',
+            'notification_preference' => ['sms' => false, 'email' => true, 'push' => false],
+        ]);
+
+        $alert = $this->service->evaluateReading($this->sensor, $this->reading(3.5));
+
+        // Only through the log mailer, never the real SMTP one.
+        Mail::assertNotSent(AlertNotificationMail::class, fn ($mail) => $mail->hasTo($resident->email) && $mail->mailer !== 'log');
+        Mail::assertSent(AlertNotificationMail::class, fn ($mail) => $mail->hasTo($resident->email) && $mail->mailer === 'log');
+        $this->assertDatabaseHas('notification_logs', [
+            'alert_id' => $alert->id,
+            'user_id' => $resident->id,
+            'channel' => 'email',
+            'status' => 'simulated',
+        ]);
+    }
+
     public function test_alert_dispatch_sends_branded_email_to_recipients(): void
     {
         Mail::fake();
 
         $resident = User::factory()->resident()->create([
             'barangay' => 'Tayud',
+            'email' => 'resident@gmail.com',
             'notification_preference' => ['sms' => false, 'email' => true, 'push' => false],
         ]);
 

@@ -135,7 +135,8 @@ class NotificationDispatcher
 
         if ($preferences['email'] ?? false) {
             $status = $this->sendEmail($alert, $user);
-            $status === 'sent' ? $emailSent++ : $emailFailed++;
+            $emailSent += $status === 'sent';
+            $emailFailed += $status === 'failed';
             $this->createLog($alert, $user, 'email', $user->email, $content, $status);
         }
 
@@ -154,6 +155,15 @@ class NotificationDispatcher
      */
     private function sendEmail(Alert $alert, User $user): string
     {
+        // Demo users have made-up addresses on reserved domains (RFC 2606/6761).
+        // Real SMTP would bounce them and burn the provider's daily quota, so
+        // they go to the log mailer and are recorded as simulated.
+        if (preg_match('/@(.+\.)?(example\.(com|org|net)|test)$/i', $user->email)) {
+            Mail::mailer('log')->to($user->email)->send(new AlertNotificationMail($alert, $user->name));
+
+            return 'simulated';
+        }
+
         try {
             Mail::to($user->email)->send(new AlertNotificationMail($alert, $user->name));
 
