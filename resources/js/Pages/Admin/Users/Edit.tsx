@@ -85,7 +85,7 @@ export default function Edit({ user }: { user: EditableUser }) {
                                 required
                             >
                                 <option value="resident">Community Resident</option>
-                                <option value="staff">DRRMO / Staff</option>
+                                <option value="staff">DRRMO/Barangay Staff</option>
                                 <option value="admin">Administrator</option>
                             </select>
                             <InputError message={errors.role} className="mt-1.5" />

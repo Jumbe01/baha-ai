@@ -98,10 +98,10 @@ export default function Register() {
                             required
                         />
                     </Field>
-                    <Field label="Address" error={errors.address}>
+                    <Field label="Bario" error={errors.address}>
                         <IconInput
                             icon={MapPin}
-                            placeholder="Enter your address"
+                            placeholder="Enter your bario (sitio / purok)"
                             value={data.address}
                             onChange={(e) => setData('address', e.target.value)}
                             autoComplete="street-address"

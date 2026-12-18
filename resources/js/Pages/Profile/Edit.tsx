@@ -3,18 +3,12 @@ import InfoBanner from '@/Components/InfoBanner';
 import PageHeader from '@/Components/PageHeader';
 import SectionCard from '@/Components/SectionCard';
 import StatusBadge from '@/Components/StatusBadge';
+import { roleTheme } from '@/lib/roles';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { LogOut, Mail, MapPin, Phone } from 'lucide-react';
 import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
-
-const ROLE_LABELS: Record<string, string> = {
-    admin: 'Administrator',
-    staff: 'LGU / Officer',
-    resident: 'Citizen / Resident',
-    responder: 'Responder / Volunteer',
-};
 
 export default function Edit({ status }: { status?: string }) {
     const user = usePage().props.auth.user as {
@@ -25,7 +19,7 @@ export default function Edit({ status }: { status?: string }) {
         address?: string;
         barangay?: string;
     };
-    const roleLabel = ROLE_LABELS[user.role] ?? user.role;
+    const roleLabel = roleTheme(user.role).label;
 
     return (
         <AuthenticatedLayout>

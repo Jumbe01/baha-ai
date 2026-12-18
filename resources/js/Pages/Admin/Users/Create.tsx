@@ -75,9 +75,9 @@ export default function Create() {
                                     className={selectClass}
                                     required
                                 >
-                                    <option value="resident">Resident</option>
-                                    <option value="staff">Staff</option>
-                                    <option value="admin">Admin</option>
+                                    <option value="resident">Community Resident</option>
+                                    <option value="staff">DRRMO/Barangay Staff</option>
+                                    <option value="admin">Administrator</option>
                                 </select>
                                 <InputError message={errors.role} className="mt-1.5" />
                             </div>

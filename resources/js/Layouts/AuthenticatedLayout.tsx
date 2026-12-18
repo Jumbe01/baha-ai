@@ -1,5 +1,6 @@
 import Logo from '@/Components/Logo';
 import { useNow, useOnline } from '@/hooks/useBrowserState';
+import { roleTheme } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -37,12 +38,6 @@ interface NavItem {
     badge?: number;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-    admin: 'Administrator',
-    staff: 'LGU / Officer',
-    resident: 'Citizen / Resident',
-};
-
 export default function AuthenticatedLayout({
     header,
     children,
@@ -67,7 +62,9 @@ export default function AuthenticatedLayout({
     }, [flash]);
 
     const { primary, admin } = getNavigation(user.role, unread);
-    const roleLabel = ROLE_LABELS[user.role] ?? user.role;
+    const theme = roleTheme(user.role);
+    const roleLabel = theme.label;
+    const RoleIcon = theme.icon;
     const location = user.location ?? 'Set your location';
 
     const online = useOnline();
@@ -89,11 +86,18 @@ export default function AuthenticatedLayout({
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full',
                 )}
             >
+                {/* Role stripe: which actor's portal this is */}
+                <div className={cn('h-1 w-full shrink-0', theme.stripe)} />
+
                 {/* Brand */}
                 <div className="relative px-6 pb-4 pt-6">
                     <Link href={route('dashboard')} className="block">
                         <Logo variant="light" stacked showTagline />
                     </Link>
+                    <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                        <span className={cn('h-2 w-2 rounded-full', theme.stripe)} />
+                        {theme.portal}
+                    </p>
                     <button
                         onClick={() => setSidebarOpen(false)}
                         className="absolute right-4 top-4 p-1 text-slate-400 hover:text-white lg:hidden"
@@ -107,7 +111,7 @@ export default function AuthenticatedLayout({
                 <nav className="sidebar-scroll flex-1 overflow-y-auto px-4 py-2">
                     <div className="space-y-1">
                         {primary.map((item) => (
-                            <NavRow key={item.name} item={item} onClick={() => setSidebarOpen(false)} />
+                            <NavRow key={item.name} item={item} activeClass={theme.navActive} onClick={() => setSidebarOpen(false)} />
                         ))}
                     </div>
 
@@ -118,7 +122,7 @@ export default function AuthenticatedLayout({
                             </p>
                             <div className="space-y-1">
                                 {admin.map((item) => (
-                                    <NavRow key={item.name} item={item} onClick={() => setSidebarOpen(false)} />
+                                    <NavRow key={item.name} item={item} activeClass={theme.navActive} onClick={() => setSidebarOpen(false)} />
                                 ))}
                             </div>
                         </div>
@@ -131,7 +135,7 @@ export default function AuthenticatedLayout({
                         href={route('profile.edit')}
                         className="flex items-center gap-3 rounded-xl bg-white/5 p-3 transition-colors hover:bg-white/10"
                     >
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 font-semibold text-white">
+                        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold text-white', theme.avatar)}>
                             {user.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -179,6 +183,13 @@ export default function AuthenticatedLayout({
                     )}
 
                     <div className="flex items-center gap-4">
+                        <span
+                            className={cn('flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset', theme.chip)}
+                            title={`Signed in as ${roleLabel}`}
+                        >
+                            <RoleIcon className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">{roleLabel}</span>
+                        </span>
                         <Link
                             href={route('notifications.index')}
                             className="relative rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
@@ -218,7 +229,7 @@ function HeaderClock() {
     );
 }
 
-function NavRow({ item, onClick }: { item: NavItem; onClick: () => void }) {
+function NavRow({ item, activeClass, onClick }: { item: NavItem; activeClass: string; onClick: () => void }) {
     return (
         <Link
             href={item.href}
@@ -226,7 +237,7 @@ function NavRow({ item, onClick }: { item: NavItem; onClick: () => void }) {
             className={cn(
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                 item.active
-                    ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30'
+                    ? activeClass
                     : 'text-slate-300 hover:bg-white/10 hover:text-white',
             )}
         >

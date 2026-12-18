@@ -35,4 +35,9 @@ class ProfileUpdateRequest extends FormRequest
             'notification_preference.push' => ['boolean'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return ['address' => 'bario'];
+    }
 }

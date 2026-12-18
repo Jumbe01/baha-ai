@@ -5,6 +5,7 @@ import SectionCard from '@/Components/SectionCard';
 import StatCard from '@/Components/StatCard';
 import StatusBadge from '@/Components/StatusBadge';
 import WaterGauge from '@/Components/WaterGauge';
+import { roleTheme } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { riskToStatus, statusStyle } from '@/lib/status';
 import ReportFloodModal from '@/Components/ReportFloodModal';
@@ -77,7 +78,8 @@ interface Props {
 
 export default function Dashboard({ stats, floodZones, recentReadings }: Props) {
     const { auth } = usePage().props as { auth: { user: { name: string; role: string } } };
-    const firstName = auth.user.name.split(' ')[0];
+    // Skip a leading title ("Mr.", "Dr.") so the greeting uses the actual first name.
+    const firstName = auth.user.name.split(' ').find((w) => !w.endsWith('.')) ?? auth.user.name;
     const isStaff = auth.user.role === 'admin' || auth.user.role === 'staff';
     const [reportOpen, setReportOpen] = useState(false);
     const [simulating, setSimulating] = useState(false);
@@ -145,6 +147,8 @@ export default function Dashboard({ stats, floodZones, recentReadings }: Props) 
                     </div>
                 }
             />
+
+            <RoleBanner role={auth.user.role} onReport={() => setReportOpen(true)} />
 
             {/* Situation banner */}
             {overall !== 'safe' ? (
@@ -413,5 +417,58 @@ function LivePill({ lastRefresh }: { lastRefresh: Date }) {
             </span>
             {tone.label} · {lastRefresh.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </span>
+    );
+}
+
+/** Shortcuts to the functions only this actor uses (see Use Cases per actor). */
+const ROLE_SHORTCUTS: Record<string, { label: string; route: string }[]> = {
+    admin: [
+        { label: 'Manage Users', route: 'admin.users.index' },
+        { label: 'Sensors', route: 'admin.sensors.index' },
+        { label: 'Flood Zones', route: 'admin.flood-zones.index' },
+        { label: 'Audit Log', route: 'admin.audit-logs.index' },
+    ],
+    staff: [
+        { label: 'Issue Alert', route: 'alerts.create' },
+        { label: 'Smart Actuation', route: 'actuation.index' },
+        { label: 'Flood Reports', route: 'flood-reports.index' },
+        { label: 'Analytics', route: 'analytics.index' },
+    ],
+    resident: [
+        { label: 'Flood Map', route: 'map.index' },
+        { label: 'My Alerts', route: 'alerts.index' },
+        { label: 'Evacuation Centers', route: 'evacuation.index' },
+    ],
+};
+
+function RoleBanner({ role, onReport }: { role: string; onReport: () => void }) {
+    const theme = roleTheme(role);
+    const Icon = theme.icon;
+    const shortcuts = ROLE_SHORTCUTS[role] ?? ROLE_SHORTCUTS.resident;
+    const pill = 'rounded-lg bg-white/80 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-current/20 hover:bg-white';
+    return (
+        <div className={cn('mb-6 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center', theme.banner)}>
+            <div className="flex items-center gap-3">
+                <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', theme.avatar)}>
+                    <Icon className="h-5 w-5" />
+                </span>
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{theme.portal}</p>
+                    <p className="text-sm font-semibold">Signed in as {theme.label}</p>
+                </div>
+            </div>
+            <div className="flex flex-wrap gap-2 sm:ml-auto">
+                {shortcuts.map((s) => (
+                    <Link key={s.route} href={route(s.route)} className={pill}>
+                        {s.label}
+                    </Link>
+                ))}
+                {role === 'resident' && (
+                    <button type="button" onClick={onReport} className={pill}>
+                        Report a Flood
+                    </button>
+                )}
+            </div>
+        </div>
     );
 }

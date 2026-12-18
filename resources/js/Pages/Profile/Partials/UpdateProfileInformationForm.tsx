@@ -58,7 +58,7 @@ export default function UpdateProfileInformationForm({ status, className }: { st
                     <Field label="Mobile Number" error={errors.mobile}>
                         <IconInput icon={Phone} value={data.mobile} onChange={(e) => setData('mobile', e.target.value)} placeholder="09xxxxxxxxx" />
                     </Field>
-                    <Field label="Address" error={errors.address}>
+                    <Field label="Bario" error={errors.address}>
                         <IconInput icon={MapPin} value={data.address} onChange={(e) => setData('address', e.target.value)} />
                     </Field>
                 </div>

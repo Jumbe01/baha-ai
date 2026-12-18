@@ -41,7 +41,7 @@ class RegisteredUserController extends Controller
         ], [
             'barangay.required' => 'Select your barangay in Consolacion.',
             'barangay.in' => 'BahaAI currently serves residents of Consolacion only.',
-        ]);
+        ], ['address' => 'bario']);
 
         $user = User::create([
             'name' => $request->name,

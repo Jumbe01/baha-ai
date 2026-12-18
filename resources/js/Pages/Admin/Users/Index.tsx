@@ -1,8 +1,8 @@
+import { roleTheme } from '@/lib/roles';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
 import SectionCard from '@/Components/SectionCard';
 import StatusBadge from '@/Components/StatusBadge';
-import { StatusLevel } from '@/lib/status';
 import { Paginated } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2, UserCircle } from 'lucide-react';
@@ -23,12 +23,6 @@ interface Props {
     users: Paginated<UserRow>;
     filters: { role?: string; search?: string };
 }
-
-const roleLevel: Record<string, StatusLevel> = {
-    admin: 'critical',
-    staff: 'info',
-    resident: 'neutral',
-};
 
 export default function Index({ users, filters }: Props) {
     const { auth } = usePage().props as { auth: { user: { id: number } } };
@@ -83,9 +77,9 @@ export default function Index({ users, filters }: Props) {
                     className="h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
                 >
                     <option value="">All roles</option>
-                    <option value="admin">Admin</option>
-                    <option value="staff">Staff</option>
-                    <option value="resident">Resident</option>
+                    <option value="admin">Administrator</option>
+                    <option value="staff">DRRMO/Barangay Staff</option>
+                    <option value="resident">Community Resident</option>
                 </select>
             </div>
 
@@ -115,7 +109,9 @@ export default function Index({ users, filters }: Props) {
                                     </td>
                                     <td className="px-5 py-4 text-slate-500">{user.email}</td>
                                     <td className="px-5 py-4">
-                                        <StatusBadge level={roleLevel[user.role] ?? 'neutral'} label={user.role} />
+                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${roleTheme(user.role).chip}`}>
+                                            {roleTheme(user.role).label}
+                                        </span>
                                     </td>
                                     <td className="px-5 py-4 text-slate-500">{user.barangay ?? '-'}</td>
                                     <td className="px-5 py-4">
