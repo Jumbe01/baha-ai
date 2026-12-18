@@ -29,3 +29,9 @@ Thumbs.db
 # Firmware credentials (Wi-Fi password, device token)
 firmware/**/secrets.h
 backups/
+
+# Thesis files: kept on disk, not in the repo
+docs/manuscript/
+docs/erd/
+docs/screenshots/
+*.lnk
