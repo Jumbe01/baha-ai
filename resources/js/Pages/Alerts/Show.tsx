@@ -1,3 +1,4 @@
+import AlertChannels from '@/Components/AlertChannels';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InfoBanner from '@/Components/InfoBanner';
 import PageHeader from '@/Components/PageHeader';
@@ -97,6 +98,7 @@ export default function Show({ alert }: { alert: AlertDetail }) {
                         </dl>
                     </SectionCard>
 
+                    {canManage && (
                     <SectionCard title={`Notification Log (${alert.notification_logs.length})`}>
                         <div className="space-y-2">
                             {alert.notification_logs.map((log) => {
@@ -113,26 +115,13 @@ export default function Show({ alert }: { alert: AlertDetail }) {
                             {alert.notification_logs.length === 0 && <p className="text-sm text-slate-400">No notifications dispatched.</p>}
                         </div>
                     </SectionCard>
+                    )}
                 </div>
 
                 <div className="space-y-6">
-                    <SectionCard title="Alert Channels">
-                        <div className="grid grid-cols-2 gap-3">
-                            {[
-                                { icon: MessageSquare, label: 'In-App' },
-                                { icon: Smartphone, label: 'SMS' },
-                                { icon: Smartphone, label: 'Push' },
-                                { icon: Mail, label: 'Email' },
-                            ].map((c, i) => (
-                                <div key={i} className="rounded-xl border border-slate-200 p-3 text-center">
-                                    <c.icon className="mx-auto h-5 w-5 text-brand-500" />
-                                    <p className="mt-1 text-sm font-semibold text-navy-900">{c.label}</p>
-                                    <p className="text-xs text-emerald-600">Enabled</p>
-                                </div>
-                            ))}
-                        </div>
-                    </SectionCard>
+                    <AlertChannels />
 
+                    {canManage && (
                     <SectionCard title={`Recipients (${alert.recipients.length})`}>
                         <div className="max-h-72 space-y-2 overflow-y-auto">
                             {alert.recipients.map((r) => (
@@ -147,6 +136,7 @@ export default function Show({ alert }: { alert: AlertDetail }) {
                             {alert.recipients.length === 0 && <p className="text-sm text-slate-400">No recipients.</p>}
                         </div>
                     </SectionCard>
+                    )}
                 </div>
             </div>
 

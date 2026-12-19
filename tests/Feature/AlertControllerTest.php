@@ -72,6 +72,30 @@ class AlertControllerTest extends TestCase
         );
     }
 
+    public function test_resident_does_not_see_other_recipients_of_an_alert(): void
+    {
+        $resident = User::factory()->resident()->create();
+        $neighbour = User::factory()->resident()->create(['name' => 'Neighbour Name']);
+        $alert = Alert::factory()->for($this->zone)->create();
+        $alert->recipients()->create(['user_id' => $neighbour->id]);
+
+        $this->actingAs($resident)->get(route('alerts.show', $alert))
+            ->assertInertia(fn ($page) => $page
+                ->where('alert.recipients', [])
+                ->where('alert.notification_logs', []));
+    }
+
+    public function test_staff_see_alert_recipients(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $neighbour = User::factory()->resident()->create();
+        $alert = Alert::factory()->for($this->zone)->create();
+        $alert->recipients()->create(['user_id' => $neighbour->id]);
+
+        $this->actingAs($staff)->get(route('alerts.show', $alert))
+            ->assertInertia(fn ($page) => $page->has('alert.recipients', 1));
+    }
+
     public function test_staff_can_create_manual_alert(): void
     {
         $user = User::factory()->staff()->create();

@@ -5,18 +5,22 @@ import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
 const LENGTH = 6;
 
-export default function VerifyOtp({ email }: { email: string }) {
+export default function VerifyOtp({ email, expiresIn, resendIn }: { email: string; expiresIn: number; resendIn: number }) {
     const verifyForm = useForm({ code: '' });
     const resendForm = useForm({});
     const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''));
-    const [seconds, setSeconds] = useState(179);
     const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
+    // Both countdowns come from the server (code lifetime, resend cooldown) and
+    // restart whenever it sends new values, e.g. after Resend Code.
+    const [elapsed, setElapsed] = useState(0);
+    useEffect(() => setElapsed(0), [expiresIn, resendIn]);
     useEffect(() => {
-        if (seconds <= 0) return;
-        const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
-        return () => clearTimeout(t);
-    }, [seconds]);
+        const t = setInterval(() => setElapsed((s) => s + 1), 1000);
+        return () => clearInterval(t);
+    }, []);
+    const seconds = Math.max(0, expiresIn - elapsed);
+    const resendWait = Math.max(0, resendIn - elapsed);
 
     const setDigit = (index: number, value: string) => {
         const char = value.replace(/\D/g, '').slice(-1);
@@ -52,9 +56,7 @@ export default function VerifyOtp({ email }: { email: string }) {
     };
 
     const resend = () => {
-        resendForm.post(route('verification.otp.resend'), {
-            onSuccess: () => setSeconds(179),
-        });
+        resendForm.post(route('verification.otp.resend'));
     };
 
     const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -103,8 +105,14 @@ export default function VerifyOtp({ email }: { email: string }) {
                 )}
 
                 <p className="mt-5 text-center text-sm text-slate-500">
-                    Code expires in{' '}
-                    <span className="font-semibold text-brand-600">{mm}:{ss}</span>
+                    {seconds > 0 ? (
+                        <>
+                            Code expires in{' '}
+                            <span className="font-semibold text-brand-600">{mm}:{ss}</span>
+                        </>
+                    ) : (
+                        'Your code has expired. Request a new one below.'
+                    )}
                 </p>
 
                 <div className="my-4 flex items-center gap-3">
@@ -115,10 +123,10 @@ export default function VerifyOtp({ email }: { email: string }) {
                 <button
                     type="button"
                     onClick={resend}
-                    disabled={resendForm.processing || seconds > 0}
+                    disabled={resendForm.processing || resendWait > 0}
                     className="mx-auto block text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
                 >
-                    Resend Code
+                    {resendWait > 0 ? `Resend Code in ${resendWait}s` : 'Resend Code'}
                 </button>
 
                 <button

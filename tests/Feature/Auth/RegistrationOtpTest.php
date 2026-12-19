@@ -134,4 +134,27 @@ class RegistrationOtpTest extends TestCase
             'barangay' => 'Tayud',
         ]);
     }
+
+    #[Test]
+    public function otp_page_counts_down_from_the_real_code_expiry_and_resend_cooldown(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->unverified()->create();
+        OtpCode::create(['user_id' => $user->id, 'code' => '123456', 'expires_at' => now()->addMinutes(10)]);
+
+        $this->actingAs($user)->get(route('verification.otp'))
+            ->assertInertia(fn ($page) => $page
+                ->component('Auth/VerifyOtp')
+                ->where('expiresIn', 600)
+                ->where('resendIn', 60));
+    }
+
+    #[Test]
+    public function otp_page_allows_resend_at_once_when_no_code_is_waiting(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get(route('verification.otp'))
+            ->assertInertia(fn ($page) => $page->where('expiresIn', 0)->where('resendIn', 0));
+    }
 }

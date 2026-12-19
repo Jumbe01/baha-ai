@@ -141,9 +141,9 @@ export default function Register() {
                     />
                     <span>
                         I agree to the{' '}
-                        <a href="#" className="font-medium text-brand-600 hover:text-brand-700">Terms and Conditions</a>{' '}
+                        <a href={route('terms')} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:text-brand-700">Terms and Conditions</a>{' '}
                         and{' '}
-                        <a href="#" className="font-medium text-brand-600 hover:text-brand-700">Privacy Policy</a>
+                        <a href={route('terms') + '#privacy'} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:text-brand-700">Privacy Policy</a>
                     </span>
                 </label>
 

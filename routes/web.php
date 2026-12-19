@@ -31,6 +31,8 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/terms', fn () => Inertia::render('Legal/Terms'))->name('terms');
+
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified'])->name('dashboard');
 

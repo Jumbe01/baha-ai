@@ -99,7 +99,6 @@ export default function SelectLocation({ current }: Props) {
                     <InputError message={errors.barangay} className="mt-1.5" />
                 </div>
 
-                <MapPreview />
 
                 <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3">
@@ -145,33 +144,5 @@ export default function SelectLocation({ current }: Props) {
                 </button>
             </form>
         </AuthSplitLayout>
-    );
-}
-
-/** Stylized static map with a location pin (placeholder for a live map). */
-function MapPreview() {
-    return (
-        <div className="relative h-52 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-            <svg viewBox="0 0 400 200" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-                <rect width="400" height="200" fill="#e8edf2" />
-                {/* Green patches */}
-                <rect x="0" y="0" width="120" height="70" fill="#dfeadd" />
-                <rect x="300" y="120" width="100" height="80" fill="#dfeadd" />
-                {/* River */}
-                <path d="M-10 40 C80 60 120 20 200 60 S360 120 410 90" stroke="#9cc6e8" strokeWidth="22" fill="none" opacity="0.8" />
-                {/* Roads */}
-                <g stroke="#ffffff" strokeWidth="4">
-                    <line x1="0" y1="130" x2="400" y2="150" />
-                    <line x1="150" y1="0" x2="200" y2="200" />
-                    <line x1="60" y1="200" x2="120" y2="0" />
-                </g>
-            </svg>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full">
-                <MapPin className="h-9 w-9 fill-brand-600 text-white drop-shadow" />
-            </div>
-            <span className="absolute left-1/2 top-1/2 mt-1 -translate-x-1/2 rounded bg-white/90 px-2 py-0.5 text-xs font-semibold text-navy-900 shadow">
-                San Isidro
-            </span>
-        </div>
     );
 }

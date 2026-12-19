@@ -15,8 +15,17 @@ class OtpVerificationController extends Controller
 {
     public function show(Request $request): Response
     {
+        $latest = OtpCode::where('user_id', $request->user()->id)
+            ->whereNull('verified_at')
+            ->latest()
+            ->first();
+
+        // Seconds left, from the server's own rules: codes last 10 minutes and
+        // a new one can be requested one minute after the last (see resend()).
         return Inertia::render('Auth/VerifyOtp', [
             'email' => $request->user()->email,
+            'expiresIn' => $latest ? max(0, (int) now()->diffInSeconds($latest->expires_at, false)) : 0,
+            'resendIn' => $latest ? max(0, 60 - (int) $latest->created_at->diffInSeconds(now())) : 0,
         ]);
     }
 

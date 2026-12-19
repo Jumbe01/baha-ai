@@ -17,8 +17,8 @@ const FAQS = [
 
 const CONTACTS = [
     { icon: Phone, label: 'Emergency Hotline', value: '911' },
-    { icon: Mail, label: 'Email Support', value: 'support@bahaai.example' },
-    { icon: MessageSquare, label: 'LGU DRRMO', value: '(032) 000-0000' },
+    { icon: Mail, label: 'Email Support', value: 'alertsbahaai@gmail.com' },
+    { icon: MessageSquare, label: 'NDRRMC Operations Center', value: '(02) 8911-1406' },
 ];
 
 export default function HelpIndex() {

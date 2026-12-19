@@ -136,7 +136,7 @@ function PredictionDetail({
     // Laravel decimal casts serialize as strings over JSON — coerce before numeric ops.
     const currentLevel = Number(p.current_level);
     const predictedLevel = Number(p.predicted_level);
-    const rateOfRise = Number(p.rate_of_rise);
+    const rateOfRise = Number(p.rate_of_rise) * 60; // stored per minute, shown per hour
 
     const chartData = useMemo(
         () => (p.forecast_points ?? []).map((f) => ({ label: f.minute === 0 ? 'Now' : `+${f.minute}m`, level: Number(f.level) })),

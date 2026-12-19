@@ -48,16 +48,16 @@ class AlertController extends Controller
         ]);
     }
 
-    public function show(Alert $alert): Response
+    public function show(Request $request, Alert $alert): Response
     {
-        $alert->load([
-            'floodZone',
-            'sensor',
-            'creator:id,name',
-            'resolver:id,name',
-            'recipients.user:id,name,barangay',
-            'notificationLogs.user:id,name',
-        ]);
+        $alert->load(['floodZone', 'sensor', 'creator:id,name', 'resolver:id,name']);
+
+        // Who was notified (names, barangays, phone numbers) is for staff only.
+        if ($request->user()->isResident()) {
+            $alert->setRelation('recipients', collect())->setRelation('notificationLogs', collect());
+        } else {
+            $alert->load(['recipients.user:id,name,barangay', 'notificationLogs.user:id,name']);
+        }
 
         return Inertia::render('Alerts/Show', [
             'alert' => $alert,
